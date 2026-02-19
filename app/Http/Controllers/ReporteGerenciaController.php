@@ -46,16 +46,24 @@ class ReporteGerenciaController extends Controller
         $criticidad = [];
         $trend = ['labels' => [], 'opened' => [], 'closed' => []];
 
+        $table = null;
         if (Schema::hasTable('casos')) {
+            $table = 'casos';
+        } elseif (Schema::hasTable('casos_maxgp')) {
+            $table = 'casos_maxgp';
+        }
+
+        if ($table) {
             $dataSource = 'db';
 
-            $cases = DB::table('casos')
+            $casesQuery = DB::table($table)
                 ->select('criticidad', 'fecha_apertura', 'fecha_cierre')
                 ->where(function ($q) use ($from) {
                     $q->where('fecha_apertura', '>=', $from)
                         ->orWhere('fecha_cierre', '>=', $from);
-                })
-                ->get();
+                });
+
+            $cases = $casesQuery->get();
 
             foreach ($cases as $c) {
                 if (!$c->fecha_apertura) continue;
@@ -73,19 +81,34 @@ class ReporteGerenciaController extends Controller
             }
             $slaSummary['total'] = $slaSummary['ok'] + $slaSummary['warn'] + $slaSummary['bad'];
 
-            $backlogByArea = DB::table('casos')
-                ->leftJoin('areas', 'casos.area_id', '=', 'areas.id')
-                ->selectRaw('COALESCE(areas.nombre, "Sin área") as area, COUNT(*) as total')
-                ->whereNull('casos.fecha_cierre')
-                ->where('casos.fecha_apertura', '>=', $from)
-                ->groupByRaw('area')
-                ->orderByDesc('total')
-                ->get()
-                ->map(fn ($r) => ['area' => $r->area, 'total' => (int) $r->total])
-                ->values()
-                ->all();
+            if ($table === 'casos') {
+                $backlogByArea = DB::table('casos')
+                    ->leftJoin('areas', 'casos.area_id', '=', 'areas.id')
+                    ->selectRaw('COALESCE(areas.nombre, "Sin área") as area, COUNT(*) as total')
+                    ->whereNull('casos.fecha_cierre')
+                    ->where('casos.fecha_apertura', '>=', $from)
+                    ->groupByRaw('area')
+                    ->orderByDesc('total')
+                    ->get()
+                    ->map(fn ($r) => ['area' => $r->area, 'total' => (int) $r->total])
+                    ->values()
+                    ->all();
+            } else {
+                $backlogByArea = DB::table('casos_maxgp as c')
+                    ->leftJoin('integrantes as ia', 'ia.id', '=', 'c.asignado_integrante_id')
+                    ->leftJoin('areas as aa', 'aa.id', '=', 'ia.area_id')
+                    ->selectRaw('COALESCE(aa.nombre, "Sin área") as area, COUNT(*) as total')
+                    ->whereNull('c.fecha_cierre')
+                    ->where('c.fecha_apertura', '>=', $from)
+                    ->groupByRaw('area')
+                    ->orderByDesc('total')
+                    ->get()
+                    ->map(fn ($r) => ['area' => $r->area, 'total' => (int) $r->total])
+                    ->values()
+                    ->all();
+            }
 
-            $criticidad = DB::table('casos')
+            $criticidad = DB::table($table)
                 ->selectRaw('LOWER(criticidad) as crit_l, COUNT(*) as total')
                 ->where('fecha_apertura', '>=', $from)
                 ->groupByRaw('crit_l')
@@ -99,14 +122,14 @@ class ReporteGerenciaController extends Controller
                 ->values()
                 ->all();
 
-            $openedByDay = DB::table('casos')
+            $openedByDay = DB::table($table)
                 ->selectRaw('DATE(fecha_apertura) as d, COUNT(*) as total')
                 ->where('fecha_apertura', '>=', $from)
                 ->groupByRaw('d')
                 ->orderBy('d')
                 ->get();
 
-            $closedByDay = DB::table('casos')
+            $closedByDay = DB::table($table)
                 ->selectRaw('DATE(fecha_cierre) as d, COUNT(*) as total')
                 ->whereNotNull('fecha_cierre')
                 ->where('fecha_cierre', '>=', $from)

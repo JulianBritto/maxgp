@@ -14,7 +14,9 @@ class DatabaseSeeder extends Seeder
     {
         $this->call([
             AreasSeeder::class,
+            IntegrantesSeeder::class,
             CasosSeeder::class,
+            CasosMaxgpSeeder::class,
         ]);
     }
 }

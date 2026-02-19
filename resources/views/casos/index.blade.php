@@ -8,41 +8,69 @@
         $areas = $areas ?? collect($rows ?? [])->pluck('area')->filter()->unique()->values()->all();
     @endphp
 
-    <div class="split-3" data-issue-navigator style="grid-template-columns: 280px 1fr;">
-        <section class="col" aria-label="Filtros">
+    <div class="split-3" data-issue-navigator style="display:flex; flex-direction:column; gap:14px;">
+        <section class="col" aria-label="Filtros" style="overflow: visible; position: relative; z-index: 20;">
             <div class="col-head">
                 <div style="font-weight:800;">Filtros</div>
                 <button class="btn" type="button" data-reset>Limpiar</button>
             </div>
-            <div class="col-body">
-                <div class="field">
-                    <label for="f-q">Buscar</label>
-                    <input id="f-q" type="search" placeholder="ID, asunto, cliente…" data-filter="q" />
-                </div>
-
-                <div class="field">
-                    <label>Estado</label>
-                    <div style="display:flex; flex-direction:column; gap:8px;">
-                        <label style="display:flex; gap:8px; align-items:center; font-weight:600; color: var(--c-text);">
-                            <input type="checkbox" checked data-filter-status value="abierto" /> Abierto
-                        </label>
-                        <label style="display:flex; gap:8px; align-items:center; font-weight:600; color: var(--c-text);">
-                            <input type="checkbox" checked data-filter-status value="en progreso" /> En progreso
-                        </label>
-                        <label style="display:flex; gap:8px; align-items:center; font-weight:600; color: var(--c-text);">
-                            <input type="checkbox" checked data-filter-status value="cerrado" /> Cerrado
-                        </label>
+            <div class="col-body" style="overflow: visible;">
+                <div style="overflow-x:auto; overflow-y:hidden;">
+                    <div style="display:flex; align-items:flex-end; gap:14px; flex-wrap:nowrap; min-width: 980px;">
+                    <div class="field" style="flex: 1 1 420px; min-width: 320px;">
+                        <label for="f-q">Buscar</label>
+                        <input id="f-q" type="search" placeholder="ID, asunto, cliente…" data-filter="q" />
                     </div>
-                </div>
 
-                <div class="field">
-                    <label for="f-area">Área</label>
-                    <select id="f-area" data-filter="area">
-                        <option value="">Todas</option>
-                        @foreach($areas as $a)
-                            <option value="{{ $a }}">{{ $a }}</option>
-                        @endforeach
-                    </select>
+                    <div class="field" style="flex: 0 0 auto; min-width: 360px;">
+                        <label>Estado</label>
+                        <div style="display:flex; gap:14px; align-items:center; flex-wrap:nowrap;">
+                            <label style="display:flex; gap:8px; align-items:center; font-weight:600; color: var(--c-text); white-space:nowrap;">
+                                <input type="checkbox" checked data-filter-status value="abierto" /> Abierto
+                            </label>
+                            <label style="display:flex; gap:8px; align-items:center; font-weight:600; color: var(--c-text); white-space:nowrap;">
+                                <input type="checkbox" checked data-filter-status value="en progreso" /> En progreso
+                            </label>
+                            <label style="display:flex; gap:8px; align-items:center; font-weight:600; color: var(--c-text); white-space:nowrap;">
+                                <input type="checkbox" checked data-filter-status value="cerrado" /> Cerrado
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="field" style="flex: 0 0 280px; min-width: 240px;">
+                        <label for="f-area">Área</label>
+                        <div class="dropdown" data-area-dd>
+                            <input type="hidden" id="f-area" data-filter="area" value="" />
+                            <button type="button" class="dropdown-btn" data-dd-btn aria-haspopup="listbox" aria-expanded="false" style="width:100%; min-width: 0;">
+                                <span class="dd-label" data-dd-label>Todas</span>
+                                <span class="dd-caret">▾</span>
+                            </button>
+                            <div class="dropdown-menu" data-dd-menu role="listbox" style="display:none; width:100%;">
+                                <button class="dropdown-item" type="button" role="option" aria-selected="true" data-value="">Todas</button>
+                                @foreach($areas as $a)
+                                    <button class="dropdown-item" type="button" role="option" aria-selected="false" data-value="{{ $a }}">{{ $a }}</button>
+                                @endforeach
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="field" style="flex: 0 0 260px; min-width: 220px;">
+                        <label for="f-sla">SLA</label>
+                        <div class="dropdown" data-sla-dd>
+                            <input type="hidden" id="f-sla" data-filter="sla" value="" />
+                            <button type="button" class="dropdown-btn" data-dd-btn aria-haspopup="listbox" aria-expanded="false" style="width:100%; min-width: 0;">
+                                <span class="dd-label" data-dd-label>Todos</span>
+                                <span class="dd-caret">▾</span>
+                            </button>
+                            <div class="dropdown-menu" data-dd-menu role="listbox" style="display:none; width:100%;">
+                                <button class="dropdown-item" type="button" role="option" aria-selected="true" data-value="">Todos</button>
+                                <button class="dropdown-item" type="button" role="option" aria-selected="false" data-value="cumplido">Cumplido</button>
+                                <button class="dropdown-item" type="button" role="option" aria-selected="false" data-value="por_incumplir">Por incumplir</button>
+                                <button class="dropdown-item" type="button" role="option" aria-selected="false" data-value="vencido">Vencido</button>
+                            </div>
+                        </div>
+                    </div>
+                    </div>
                 </div>
             </div>
         </section>
@@ -53,7 +81,10 @@
                     <div style="font-weight:800;">Casos</div>
                     <span class="chip" data-count>0</span>
                 </div>
-                <button class="btn primary" type="button">Crear</button>
+                <div style="display:flex; align-items:center; gap:10px;">
+                    <div style="display:flex; align-items:center; gap:6px;" data-pagination></div>
+                    <button class="btn primary" type="button">Crear</button>
+                </div>
             </div>
             <ul class="list" data-list>
                 @foreach(($rows ?? []) as $r)
@@ -75,7 +106,7 @@
         </section>
     </div>
 
-    <div id="caseModal" style="display:none; position:fixed; inset:0; background: var(--c-focus); padding: 18px; overflow:auto;" aria-hidden="true">
+    <div id="caseModal" style="display:none; position:fixed; inset:0; z-index:10000; background: var(--c-focus); padding: 18px; overflow:auto;" aria-hidden="true" role="dialog" aria-modal="true">
         <div class="col" style="max-width: 980px; margin: 30px auto;">
             <div class="col-head">
                 <div style="min-width:0;">
@@ -163,13 +194,17 @@
             const root = document.querySelector('[data-issue-navigator]');
             if (!root) return;
 
+            const prevBodyOverflow = document.body.style.overflow;
+
             const qInput = root.querySelector('[data-filter="q"]');
             const areaSelect = root.querySelector('[data-filter="area"]');
+            const slaSelect = root.querySelector('[data-filter="sla"]');
             const statusChecks = Array.from(root.querySelectorAll('[data-filter-status]'));
             const resetBtn = root.querySelector('[data-reset]');
 
             const listEl = root.querySelector('[data-list]');
             const countEl = root.querySelector('[data-count]');
+            const paginationEl = root.querySelector('[data-pagination]');
 
             const modal = document.getElementById('caseModal');
             const modalClose = document.getElementById('caseModalClose');
@@ -190,6 +225,9 @@
             const addComment = modal?.querySelector('[data-add-comment]');
 
             if (!modal || !modalClose || !detailKey || !detailTitle || !detailStatus || !detailTransition || !detailArea || !detailAssignee || !detailCrit || !detailDays || !detailSla || !detailSlaMeta || !detailDesc || !detailActivity || !detailComments || !newComment || !addComment) return;
+
+            const PAGE_SIZE = 5;
+            let currentPage = 1;
 
             let selectedId = null;
 
@@ -279,13 +317,23 @@
             function filteredItems(){
                 const q = norm(qInput?.value);
                 const area = String(areaSelect?.value || '').trim();
+                const sla = norm(slaSelect?.value);
                 const st = getSelectedStatuses();
 
                 return items.filter(i => {
                     const matchText = !q || [i.nro, i.asunto, i.cliente, i.contacto, i.tipo].some(v => norm(v).includes(q));
                     const matchArea = !area || (i.area || '') === area;
                     const matchStatus = st.size === 0 ? true : st.has(norm(i.estado));
-                    return matchText && matchArea && matchStatus;
+
+                    let matchSla = true;
+                    if (sla) {
+                        const { state } = computeSla(i);
+                        if (sla === 'vencido') matchSla = state === 'bad';
+                        else if (sla === 'por_incumplir') matchSla = state === 'warn';
+                        else if (sla === 'cumplido') matchSla = state === 'ok';
+                    }
+
+                    return matchText && matchArea && matchStatus && matchSla;
                 });
             }
 
@@ -316,13 +364,57 @@
                 slaChip.textContent = state === 'bad' ? `${transLabel} (Incumplido)` : (state === 'warn' ? `${transLabel} (Por vencer)` : `${transLabel} (OK)`);
             }
 
+            function getTotalPages(totalItems) {
+                const n = Math.ceil((totalItems || 0) / PAGE_SIZE);
+                return Math.max(1, n);
+            }
+
+            function setCurrentPage(nextPage, totalPages) {
+                const p = Number(nextPage);
+                if (!Number.isFinite(p)) {
+                    currentPage = 1;
+                    return;
+                }
+                currentPage = Math.min(Math.max(1, Math.trunc(p)), totalPages);
+            }
+
+            function renderPagination(totalItems) {
+                if (!paginationEl) return;
+
+                const totalPages = getTotalPages(totalItems);
+                setCurrentPage(currentPage, totalPages);
+
+                paginationEl.innerHTML = '';
+
+                for (let p = 1; p <= totalPages; p++) {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = `btn ${p === currentPage ? 'primary' : ''}`;
+                    btn.textContent = String(p);
+                    btn.addEventListener('click', function () {
+                        currentPage = p;
+                        renderList();
+                    });
+                    paginationEl.appendChild(btn);
+                }
+            }
+
             function renderList(){
                 const visible = filteredItems();
                 if (countEl) countEl.textContent = String(visible.length);
 
+                const totalPages = getTotalPages(visible.length);
+                setCurrentPage(currentPage, totalPages);
+                renderPagination(visible.length);
+
+                const start = (currentPage - 1) * PAGE_SIZE;
+                const end = start + PAGE_SIZE;
+                const pageItems = visible.slice(start, end);
+                const pageIds = new Set(pageItems.map(v => v.id));
+
                 Array.from(listEl.querySelectorAll('[data-item]')).forEach(li => {
                     const id = Number(li.getAttribute('data-id'));
-                    const show = visible.some(v => v.id === id);
+                    const show = pageIds.has(id);
                     li.style.display = show ? '' : 'none';
                     if (show) {
                         const item = items.find(v => v.id === id);
@@ -409,11 +501,13 @@
             function openModal(){
                 modal.style.display = 'block';
                 modal.setAttribute('aria-hidden', 'false');
+                document.body.style.overflow = 'hidden';
             }
 
             function closeModal(){
                 modal.style.display = 'none';
                 modal.setAttribute('aria-hidden', 'true');
+                document.body.style.overflow = prevBodyOverflow;
             }
 
             listEl.addEventListener('click', function (e) {
@@ -479,18 +573,151 @@
             });
 
             function bindFilter(el){
-                el?.addEventListener('input', renderList);
-                el?.addEventListener('change', renderList);
+                const onFilter = function () {
+                    currentPage = 1;
+                    renderList();
+                };
+                el?.addEventListener('input', onFilter);
+                el?.addEventListener('change', onFilter);
+            }
+
+            function initDropdown(ddRoot, valueEl, defaultLabel) {
+                if (!ddRoot || !valueEl) return;
+                const btn = ddRoot.querySelector('[data-dd-btn]');
+                const label = ddRoot.querySelector('[data-dd-label]');
+                const menu = ddRoot.querySelector('[data-dd-menu]');
+                const options = Array.from(menu?.querySelectorAll('[data-value]') || []);
+                if (!btn || !label || !menu || options.length === 0) return;
+
+                let isOpen = false;
+                let rafId = 0;
+
+                function positionMenu() {
+                    if (!isOpen) return;
+                    const rect = btn.getBoundingClientRect();
+                    const menuWidth = rect.width;
+
+                    let left = rect.left;
+                    const maxLeft = Math.max(8, window.innerWidth - menuWidth - 8);
+                    left = Math.min(left, maxLeft);
+
+                    menu.style.position = 'fixed';
+                    menu.style.top = `${Math.round(rect.bottom + 8)}px`;
+                    menu.style.left = `${Math.round(left)}px`;
+                    menu.style.right = 'auto';
+                    menu.style.width = `${Math.round(menuWidth)}px`;
+                    menu.style.zIndex = '9999';
+                }
+
+                function schedulePosition() {
+                    if (!isOpen) return;
+                    if (rafId) cancelAnimationFrame(rafId);
+                    rafId = requestAnimationFrame(() => {
+                        rafId = 0;
+                        positionMenu();
+                    });
+                }
+
+                function closeMenu() {
+                    isOpen = false;
+                    menu.style.display = 'none';
+                    btn.setAttribute('aria-expanded', 'false');
+
+                    menu.style.position = '';
+                    menu.style.top = '';
+                    menu.style.left = '';
+                    menu.style.right = '';
+                    menu.style.width = '';
+                    menu.style.zIndex = '';
+
+                    menu.style.maxHeight = '';
+                    menu.style.overflow = '';
+                    if (rafId) {
+                        cancelAnimationFrame(rafId);
+                        rafId = 0;
+                    }
+                }
+
+                function openMenu() {
+                    isOpen = true;
+                    menu.style.display = 'block';
+                    btn.setAttribute('aria-expanded', 'true');
+
+                    // Mostrar todas las opciones sin scroll interno
+                    menu.style.maxHeight = 'none';
+                    menu.style.overflow = 'visible';
+
+                    positionMenu();
+                }
+
+                function toggleMenu() {
+                    if (menu.style.display === 'block') closeMenu();
+                    else openMenu();
+                }
+
+                function setValue(nextValue, dispatch) {
+                    const v = String(nextValue ?? '');
+                    valueEl.value = v;
+
+                    const opt = options.find(o => String(o.getAttribute('data-value') || '') === v);
+                    label.textContent = opt ? (opt.textContent || defaultLabel) : defaultLabel;
+                    options.forEach(o => {
+                        const ov = String(o.getAttribute('data-value') || '');
+                        o.setAttribute('aria-selected', ov === v ? 'true' : 'false');
+                    });
+
+                    if (dispatch) {
+                        valueEl.dispatchEvent(new Event('change', { bubbles: true }));
+                    }
+                }
+
+                btn.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    toggleMenu();
+                });
+
+                options.forEach(o => {
+                    o.addEventListener('click', function (e) {
+                        e.preventDefault();
+                        setValue(String(o.getAttribute('data-value') || ''), true);
+                        closeMenu();
+                    });
+                });
+
+                document.addEventListener('click', function (e) {
+                    if (!ddRoot.contains(e.target)) closeMenu();
+                });
+
+                document.addEventListener('keydown', function (e) {
+                    if (e.key === 'Escape') closeMenu();
+                });
+
+                window.addEventListener('resize', function () {
+                    if (isOpen) schedulePosition();
+                });
+
+                // Importante: no cerrar al hacer scroll (rueda del mouse). Solo reposicionar.
+                window.addEventListener('scroll', function () {
+                    if (isOpen) schedulePosition();
+                }, true);
+
+                setValue(valueEl.value || '', false);
             }
 
             bindFilter(qInput);
             bindFilter(areaSelect);
+            bindFilter(slaSelect);
             statusChecks.forEach(c => bindFilter(c));
+
+            initDropdown(root.querySelector('[data-area-dd]'), areaSelect, 'Todas');
+            initDropdown(root.querySelector('[data-sla-dd]'), slaSelect, 'Todos');
 
             resetBtn?.addEventListener('click', function () {
                 if (qInput) qInput.value = '';
                 if (areaSelect) areaSelect.value = '';
+                if (slaSelect) slaSelect.value = '';
                 statusChecks.forEach(c => c.checked = true);
+                currentPage = 1;
                 renderList();
             });
 
